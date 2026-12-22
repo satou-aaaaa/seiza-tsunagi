@@ -1474,7 +1474,9 @@ function pick(k, hard) {
 // とことん：線の少ない星座 → 多い星座の順に全部の星座（並びは毎回ちがう）、2周目は見本なしで同じように。まちがい・ヒントで終わらず、「ここで降りる」まで続く（使い切ったら新しい並びを足す。2026-11-06 satou さん「好きなだけ遊んでほしい」）
 const ETIER = (c) => (c.lines.length <= 5 ? 0 : c.lines.length <= 7 ? 1 : 2);
 function endlessList(avoid) { const lap = () => { const out = []; for (const t of [0, 1, 2]) { const pool = CONS.map((_, i) => i).filter((i) => ETIER(CONS[i]) === t); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } out.push(...pool); } return out; }; const L = [...lap(), ...lap()]; if (avoid != null && L[0] === +avoid) [L[0], L[1]] = [L[1], L[0]]; return L; } // avoid: すぐ前に出した星座（つなぎ目で同じ星座を続けて出さない）
-const blindAt = (run, i) => run.mode === "h" || (run.mode === "e" && i % (CONS.length * 2) >= CONS.length); // とことんの2周目は見本なし（並びを足しても同じ）
+// 今夜の3星座の最後（いちばん線が多い）は、その星座を BLIND_DEX 回つないだ人には見本なし（形を思い出して探す）。見本があると、星座帳が埋まったあとも毎日「見本と見比べる」だけになる（2026-12-22 おもしろさの見直し）。初めての星座・まだ慣れていない星座には見本を出す
+const BLIND_DEX = 3;
+const blindAt = (run, i, s) => run.mode === "h" || (run.mode === "e" && i % (CONS.length * 2) >= CONS.length) || ((run.mode === "d" || run.mode === "a") && i === PER - 1 && !!s && !!CONS[run.list[i]] && (s.dex[CONS[run.list[i]].id] || 0) >= BLIND_DEX); // とことんの2周目は見本なし（並びを足しても同じ）
 const fresh = () => ({ v: 1, days: {}, hdays: {}, pdays: {}, dex: {}, runs: {}, tut: false, kofi: {}, ach: {}, apark: {}, ebest: 0, pseen: {}, elast: "" }); // pdays: あとから遊んだ日の結果（連続の夜・今日の記録には数えない）。ach: 結果の画面で知らせ終えた実績。apark: あとから遊ぶ日の途中経過を日付ごとに預けておく所（別の日を始めても消さない。戻したら null）。pseen: 練習で星座を出した時刻（出していない星座から選ぶ）。elast: とことんで最後に出した星座（次の回の1つ目にしない）
 let MODE = "d"; // 遊んでいるモード。途中経過はモードごとに runs[mode] へ分けて置く（練習で今夜の途中を消さない）
 let mem = null; // 保存できない環境（保存を切ったブラウザなど）では、開いているあいだだけここに置く
@@ -1625,7 +1627,7 @@ function play() {
   const i = run.res.length;
   if (i >= run.list.length) return finish();
   C = CONS[run.list[i]]; at = { i, c: run.list[i], date: run.date, id: run.id }; drawn = new Set(); miss = 0; hints = 0; sel = null; finished = false; hl = new Set(); hintL = [];
-  const blind = blindAt(run, i), label = run.mode === "d" ? "今夜の3星座" : run.mode === "h" ? "上級" : run.mode === "a" ? `あとから ${md(run.date)}` : run.mode === "e" ? `とことん${blind ? "・見本なし" : ""}` : "練習";
+  const blind = blindAt(run, i, s), label = run.mode === "d" ? `今夜の3星座${blind ? "・見本なし" : ""}` : run.mode === "h" ? "上級" : run.mode === "a" ? `あとから ${md(run.date)}` : run.mode === "e" ? `とことん${blind ? "・見本なし" : ""}` : "練習";
   app.innerHTML = `
     <header><button class="icon" id="back" aria-label="もどる">←</button>
       ${run.mode === "e" ? `<span></span><span style="font-size:13px;color:var(--muted)">${label} ${i + 1}つ目${s.ebest ? `（ベスト ${s.ebest}）` : ""}</span></header>` : `${run.list.length > 1 ? `<div class="dots" aria-hidden="true">${run.list.map((_, j) => `<i class="${j < i ? "done" : j === i ? "on" : ""}"></i>`).join("")}</div>` : ""}
