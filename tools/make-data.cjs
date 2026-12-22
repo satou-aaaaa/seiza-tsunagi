@@ -25,6 +25,10 @@ const CONS = [
   { id: "Crv", n: "からす座", lines: "ε-γ γ-δ δ-β β-ε ε-α" },
   { id: "Del", n: "いるか座", lines: "ε-β β-α α-γ γ-δ δ-β" },
   { id: "CrB", n: "かんむり座", lines: "θ-β β-α α-γ γ-δ δ-ε ε-ι" },
+  // 2026-12-22 に足した3つ。線は d3-celestial（Stellarium の現代の星座線）の座標を、カタログの星に当てて読んだ。並びの最後に足す（記録・途中経過は番号で星座を指すので、前の星座の番号を変えない）
+  { id: "UMi", n: "こぐま座", lines: "ζ-η η-γ γ-β β-ζ ζ-ε ε-δ δ-α" },
+  { id: "Lib", n: "てんびん座", lines: "σ-α α-β β-γ γ-υ υ-τ α-γ" },
+  { id: "Cep", n: "ケフェウス座", lines: "θ-η η-α α-μ μ-ε ε-ζ ζ-δ δ-ι ι-γ γ-β β-α β-ι" },
 ];
 // 名前のある明るい星（カタカナ）。カタログの英語名から
 const KANA = { Betelgeuse: "ベテルギウス", Rigel: "リゲル", Bellatrix: "ベラトリックス", Dubhe: "ドゥーベ", Alkaid: "アルカイド", Schedar: "シェダル", Deneb: "デネブ", Albireo: "アルビレオ", Vega: "ベガ", Antares: "アンタレス", Regulus: "レグルス", Denebola: "デネボラ", Aldebaran: "アルデバラン", Altair: "アルタイル", Sirius: "シリウス", Markab: "マルカブ", Alpheratz: "アルフェラッツ", Nunki: "ヌンキ", Castor: "カストル", Pollux: "ポルックス", Arcturus: "アークトゥルス", Capella: "カペラ", Mirach: "ミラク", Almach: "アルマク", Alphecca: "アルフェッカ", Mizar: "ミザール", Elnath: "エルナト", Shaula: "シャウラ" };
