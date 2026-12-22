@@ -402,6 +402,25 @@ try {
     const src = ["index.html", ...["gen.js", "data.js"].filter((f) => existsSync(path.join(root, f)))].map((f) => readFileSync(path.join(root, f), "utf8")).join("\n");
     const bad = src.match(/\.sort\(\s*\([^)]*\)\s*=>[^\n;]*\b(R|rng|rand|Math\.random)\s*\(/g) || [];
     check("並べ替えの比較の中で乱数を引いていない（同じ日に人によって問題が変わらない）", bad.length === 0, bad.join(" | ")); }
+  // 今夜の3星座の3つ目（いちばん線が多い）は、その星座を3回つないだ人には見本なし（2026-12-22 おもしろさの見直し：見本と見比べるだけの毎日にしない）。初めて・まだ2回までなら見本あり
+  {
+    const pb = await newPage(); await pb.evaluate(() => { const s = JSON.parse(localStorage.getItem("seiza-v1") || "{}"); s.tut = true; localStorage.setItem("seiza-v1", JSON.stringify(s)); }); await pb.reload();
+    if (await pb.locator("#howto[open]").count()) await pb.click("#howto-ok").catch(() => {});
+    const third = await pb.evaluate(() => { const g = window.__sz, l = g.pick(g.todayKey(), false); return g.CONS[l[2]].id; });
+    const unit = await pb.evaluate((id) => { const g = window.__sz, k = g.todayKey(), l = g.pick(k, false), run = (mode, i) => ({ mode, list: l, res: [] }), has = (n) => ({ dex: { [id]: n } });
+      return { d2: g.blindAt(run("d"), 2, has(3)), dFew: g.blindAt(run("d"), 2, has(2)), d0: g.blindAt(run("d"), 0, { dex: Object.fromEntries(g.CONS.map((c) => [c.id, 9])) }), d1: g.blindAt(run("d"), 1, { dex: Object.fromEntries(g.CONS.map((c) => [c.id, 9])) }), a2: g.blindAt(run("a"), 2, has(3)), p2: g.blindAt(run("p"), 2, has(3)), nos: g.blindAt(run("d"), 2) }; }, third);
+    check("今夜の3つ目：3回つないだ星座だけ見本なし（2回まで・1つ目・2つ目・練習・状態なしは見本あり）", unit.d2 === true && unit.dFew === false && unit.d0 === false && unit.d1 === false && unit.a2 === true && unit.p2 === false && unit.nos === false, JSON.stringify(unit));
+    await pb.evaluate((id) => { const s = JSON.parse(localStorage.getItem("seiza-v1")); s.dex = { [id]: 3 }; localStorage.setItem("seiza-v1", JSON.stringify(s)); }, third); await pb.reload();
+    if (await pb.locator("#howto[open]").count()) await pb.click("#howto-ok").catch(() => {});
+    await pb.click("#go-d");
+    const seen = [];
+    for (let r = 0; r < 3; r++) {
+      seen.push({ head: await pb.textContent("header"), svg: await pb.locator("#guide svg").count(), txt: (await pb.textContent("#guide")).includes("見本なし") });
+      if (r < 2) { const L = (await st(pb)).C.lines; for (const l of L) await pb.evaluate((l) => window.__sz.connect(...l), l); await pb.click("#next"); }
+    }
+    check("今夜の3つ目：3回つないだ星座なら、画面に「見本なし」と出て見本の形が無い（1つ目・2つ目は見本あり）", seen[0].svg === 1 && seen[1].svg === 1 && seen[2].svg === 0 && seen[2].txt && seen[2].head.includes("見本なし") && seen[2].head.includes("3/3") && !seen[0].head.includes("見本なし"), JSON.stringify(seen));
+    await pb.context().close();
+  }
 } catch (e) { // 途中で止まっても、ここまでの結果とレポートは書き出す
   check("QA の操作が最後まで完了する", false, e.message.split("\n")[0]);
 } finally {
